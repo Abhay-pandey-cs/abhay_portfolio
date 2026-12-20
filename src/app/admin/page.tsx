@@ -48,7 +48,8 @@ export default function AdminPage() {
     footerQuote: '',
     profilePhoto: '',
     enablePhotoBooth: false,
-    enableSystemsDeepDive: false
+    enableSystemsDeepDive: false,
+    enableLearningRoadmap: false
   });
   const [certifications, setCertifications] = useState<Certification[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -99,7 +100,8 @@ export default function AdminPage() {
         footerQuote: '',
         profilePhoto: '',
         enablePhotoBooth: false,
-        enableSystemsDeepDive: false
+        enableSystemsDeepDive: false,
+        enableLearningRoadmap: false
       });
       setCertifications(Array.isArray(certifications) ? certifications : []);
       setAchievements(Array.isArray(achievements) ? achievements : []);

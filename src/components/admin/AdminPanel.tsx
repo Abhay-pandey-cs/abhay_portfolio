@@ -52,6 +52,7 @@ import {
   Experience,
   EducationItem,
   CommunityProject,
+  CustomSocialLink,
   DocumentationContent,
   defaultDocumentationContent,
 } from '@/types';
@@ -208,6 +209,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     linkedin: '',
     leetcode: '',
     codechef: '',
+    customSocialLinks: [],
     whatsappNumber: '',
     resumeUrl: '',
     githubStatsUsername: '',
@@ -216,6 +218,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     profilePhoto: '',
     enablePhotoBooth: false,
     enableSystemsDeepDive: false,
+    enableLearningRoadmap: false,
     documentation: { ...defaultDocumentationContent },
   });
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -1793,6 +1796,74 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 />
               </div>
 
+              <div className="sm:col-span-2 space-y-3 rounded-lg border border-[#2e3038] bg-[#17181d] p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h4 className="font-semibold text-white">Other social / profile links</h4>
+                    <p className="mt-1 text-[10px] text-gray-500">Add Instagram, X, YouTube, a personal site, or another public profile.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const link: CustomSocialLink = {
+                        id: `social-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                        label: '',
+                        url: '',
+                      };
+                      setSettings({
+                        ...settings,
+                        customSocialLinks: [...(settings.customSocialLinks || []), link],
+                      });
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded bg-[#25272e] px-2.5 py-1.5 text-[10px] text-gray-200 hover:bg-[#30333d]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add link
+                  </button>
+                </div>
+                {(settings.customSocialLinks || []).map((link) => (
+                  <div key={link.id} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)_auto]">
+                    <input
+                      type="text"
+                      value={link.label}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        customSocialLinks: settings.customSocialLinks?.map((item) =>
+                          item.id === link.id ? { ...item, label: e.target.value } : item,
+                        ),
+                      })}
+                      placeholder="Platform / label"
+                      aria-label="Social link label"
+                      className="w-full rounded border border-[#2e3038] bg-[#141518] p-2 text-white"
+                    />
+                    <input
+                      type="url"
+                      value={link.url}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        customSocialLinks: settings.customSocialLinks?.map((item) =>
+                          item.id === link.id ? { ...item, url: e.target.value } : item,
+                        ),
+                      })}
+                      placeholder="https://..."
+                      aria-label={`${link.label || 'Social'} URL`}
+                      className="w-full rounded border border-[#2e3038] bg-[#141518] p-2 text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSettings({
+                        ...settings,
+                        customSocialLinks: settings.customSocialLinks?.filter((item) => item.id !== link.id),
+                      })}
+                      aria-label={`Remove ${link.label || 'social'} link`}
+                      className="inline-flex items-center justify-center rounded px-2 text-red-400 hover:bg-red-500/10"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
               <div className="space-y-1 sm:col-span-2">
                 <label className="text-gray-400">Resume Link / URL:</label>
                 <input
@@ -1865,6 +1936,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="w-4 h-4 rounded bg-[#141518] border border-[#2e3038] text-[#007acc]"
                   />
                   <span>Show Systems Deep Dive</span>
+                </label>
+              </div>
+
+              <div className="space-y-1 flex items-end">
+                <label className="flex items-center gap-2 text-gray-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.enableLearningRoadmap ?? false}
+                    onChange={(e) => setSettings({ ...settings, enableLearningRoadmap: e.target.checked })}
+                    className="w-4 h-4 rounded bg-[#141518] border border-[#2e3038] text-[#007acc]"
+                  />
+                  <span>Show Learning Roadmap</span>
                 </label>
               </div>
             </div>
@@ -2690,17 +2773,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button onClick={() => setEditingSkill(null)} className="px-3 py-1.5 rounded bg-[#25272e] text-gray-300">Cancel</button>
-              <button onClick={async () => {
-                await fetch('/api/skills', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(editingSkill),
-                });
-                onDataChange?.();
-                setEditingSkill(null);
-                showToast('Skill saved.');
-                if (onDataChange) onDataChange();
-              }} disabled={!editingSkill.name} className="px-3 py-1.5 rounded bg-[#007acc] text-white font-bold">Save Skill</button>
+              <button
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/skills', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(editingSkill),
+                    });
+                    if (!res.ok) throw new Error(`Save failed (${res.status})`);
+                    await onDataChange?.();
+                    setEditingSkill(null);
+                    showToast('Skill saved.');
+                  } catch (error) {
+                    console.error('Failed to save skill:', error);
+                    showToast(error instanceof Error ? error.message : 'Failed to save skill');
+                  }
+                }}
+                disabled={!editingSkill.name}
+                className="px-3 py-1.5 rounded bg-[#007acc] text-white font-bold"
+              >
+                Save Skill
+              </button>
             </div>
           </div>
         </div>

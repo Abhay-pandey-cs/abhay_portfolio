@@ -9,7 +9,6 @@ import { WhatsAppDrawer } from '@/components/layout/WhatsAppDrawer';
 import { InteractiveTerminal } from '@/components/layout/InteractiveTerminal';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { HeroSection } from '@/components/sections/HeroSection';
-import { AboutSection } from '@/components/sections/AboutSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { LearningRoadmap } from '@/components/sections/LearningRoadmap';
 import { SystemsDeepDive } from '@/components/sections/SystemsDeepDive';
@@ -78,7 +77,8 @@ export default function Home() {
     footerQuote: '',
     profilePhoto: '',
     enablePhotoBooth: false,
-    enableSystemsDeepDive: false
+    enableSystemsDeepDive: false,
+    enableLearningRoadmap: false
   });
   const [certifications, setCertifications] = useState<Certification[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -134,7 +134,8 @@ export default function Home() {
         footerQuote: '',
         profilePhoto: '',
         enablePhotoBooth: false,
-        enableSystemsDeepDive: false
+        enableSystemsDeepDive: false,
+        enableLearningRoadmap: false
       });
       setCertifications(Array.isArray(certifications) ? certifications : []);
       setAchievements(Array.isArray(achievements) ? achievements : []);
@@ -163,6 +164,8 @@ export default function Home() {
   }, [shouldReduceMotion]);
 
   const handleSelectSection = useCallback((id: string) => {
+    if (id === 'learning' && !settings.enableLearningRoadmap) return;
+    if (id === 'systems' && !settings.enableSystemsDeepDive) return;
     if (id === activeSection) {
       document.querySelector<HTMLElement>('[data-workspace-editor]')?.scrollTo({
         top: 0,
@@ -171,7 +174,12 @@ export default function Home() {
       return;
     }
     setActiveSection(id);
-  }, [activeSection, shouldReduceMotion]);
+  }, [activeSection, settings.enableLearningRoadmap, settings.enableSystemsDeepDive, shouldReduceMotion]);
+
+  useEffect(() => {
+    if (activeSection === 'learning' && !settings.enableLearningRoadmap) setActiveSection('overview');
+    if (activeSection === 'systems' && !settings.enableSystemsDeepDive) setActiveSection('overview');
+  }, [activeSection, settings.enableLearningRoadmap, settings.enableSystemsDeepDive]);
 
   const openCommandPalette = useCallback(() => {
     setIsCommandPaletteOpen(true);
@@ -242,8 +250,6 @@ export default function Home() {
     );
   }
 
-  const featuredProjects = projects.filter(p => p.featured && p.published);
-
   return (
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user" transition={defaultMotionTransition}>
@@ -291,12 +297,7 @@ export default function Home() {
           {activeSection === 'overview' && <WorkspaceSectionFrame id="overview" label="overview (Hero + About)" tone="red">
             <HeroSection
               settings={settings}
-              featuredProjects={featuredProjects}
-              onNavigateSection={handleSelectSection}
-              onSelectProject={(p) => setSelectedCaseStudy(p)}
-            />
-            <AboutSection
-              settings={settings}
+              showLearningRoadmap={settings.enableLearningRoadmap}
               onNavigateSection={handleSelectSection}
             />
           </WorkspaceSectionFrame>}
@@ -330,7 +331,7 @@ export default function Home() {
             />
           </WorkspaceSectionFrame>}
 
-          {activeSection === 'learning' && <WorkspaceSectionFrame id="learning" label="learning" tone="emerald">
+          {activeSection === 'learning' && settings.enableLearningRoadmap && <WorkspaceSectionFrame id="learning" label="learning" tone="emerald">
             <LearningRoadmap
               topics={learning}
               {...(isAdminMode ? { onOpenAddTopicModal: () => setIsAdminOpen(true) } : {})}
@@ -348,8 +349,11 @@ export default function Home() {
             />
           </WorkspaceSectionFrame>}
 
-          {activeSection === 'coding' && <WorkspaceSectionFrame id="coding" label="coding (tech + profiles)" tone="cyan">
+          {activeSection === 'coding' && <WorkspaceSectionFrame id="coding" label="coding profiles" tone="cyan">
             <CodingProfilesSection settings={settings} />
+          </WorkspaceSectionFrame>}
+
+          {activeSection === 'tech-stack' && <WorkspaceSectionFrame id="tech-stack" label="technical stack" tone="cyan">
             <TechStackSection skills={skills} />
           </WorkspaceSectionFrame>}
 
@@ -359,7 +363,6 @@ export default function Home() {
 
           {activeSection === 'contact' && <WorkspaceSectionFrame id="contact" label="contact" tone="pink">
             <ContactSection settings={settings} />
-            <TechStackSection skills={skills} />
           </WorkspaceSectionFrame>}
         </VSCodeShell>
       </div>
@@ -371,6 +374,7 @@ export default function Home() {
         learning={learning}
         notes={notes}
         skills={skills}
+        showLearningRoadmap={settings.enableLearningRoadmap}
         onOpenAdmin={() => setIsAdminOpen(true)}
         onNavigateSection={handleSelectSection}
         onToggleMatrix={() => setIsMatrixActive((active) => !active)}
@@ -397,6 +401,8 @@ export default function Home() {
         projects={projects}
         learning={learning}
         notes={notes}
+        enableLearningRoadmap={settings.enableLearningRoadmap}
+        enableSystemsDeepDive={settings.enableSystemsDeepDive}
         onSelectProject={(p) => setSelectedCaseStudy(p)}
         onSelectSection={handleSelectSection}
         onOpenAdmin={() => setIsAdminOpen(true)}

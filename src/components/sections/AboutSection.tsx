@@ -6,10 +6,11 @@ import { SiteSettings } from '@/types';
 
 interface AboutSectionProps {
   settings: SiteSettings;
+  showLearningRoadmap: boolean;
   onNavigateSection?: (sectionId: string) => void;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ settings, onNavigateSection }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({ settings, showLearningRoadmap, onNavigateSection }) => {
   const educationSummary = settings.aboutEducationSummary || 'I am building a strong foundation in computer science through coursework, projects, and consistent hands-on practice.';
   const approach = settings.aboutApproach || 'I enjoy understanding how systems work beneath the surface, not just making the visible result work.';
   const introduction = settings.bio?.trim()
@@ -68,7 +69,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ settings, onNavigate
               <h3 className="text-xs font-mono font-semibold">My engineering approach</h3>
             </div>
             <p className="text-sm leading-6 text-gray-300">{approach}</p>
-            {onNavigateSection && (
+            {showLearningRoadmap && onNavigateSection && (
               <button
                 type="button"
                 onClick={() => onNavigateSection('learning')}

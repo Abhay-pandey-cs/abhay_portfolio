@@ -10,6 +10,8 @@ interface CommandPaletteProps {
   projects: Project[];
   learning: LearningTopic[];
   notes: Note[];
+  enableLearningRoadmap: boolean;
+  enableSystemsDeepDive: boolean;
   onSelectProject: (p: Project) => void;
   onSelectSection: (sectionId: string) => void;
   onOpenAdmin: () => void;
@@ -21,6 +23,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   projects,
   learning,
   notes,
+  enableLearningRoadmap,
+  enableSystemsDeepDive,
   onSelectProject,
   onSelectSection,
   onOpenAdmin,
@@ -60,10 +64,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { id: 'experience', label: 'Experience' },
     { id: 'certifications', label: 'Certifications' },
     { id: 'achievements', label: 'Achievements' },
-    { id: 'learning', label: 'Learning Roadmap' },
-    { id: 'notes', label: 'Technical Notes' },
-    { id: 'coding', label: 'Coding Profiles & Tech Stack' },
+    { id: 'coding', label: 'Coding Profiles' },
     { id: 'community', label: 'Community Impact' },
+    { id: 'tech-stack', label: 'Technical Stack' },
+    { id: 'notes', label: 'Technical Notes' },
+    ...(enableLearningRoadmap ? [{ id: 'learning', label: 'Learning Roadmap' }] : []),
+    ...(enableSystemsDeepDive ? [{ id: 'systems', label: 'Systems Deep Dive' }] : []),
     { id: 'contact', label: 'Contact & Socials' },
   ];
   const filteredSections = query
@@ -109,16 +115,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
               </button>
 
-              <button
-                onClick={() => { onSelectSection('learning'); onClose(); }}
-                className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-[#2a2c35] text-left text-gray-200 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#23a55a]" />
-                  <span>Explore What I'm Learning</span>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
-              </button>
+              {enableLearningRoadmap && (
+                <button
+                  onClick={() => { onSelectSection('learning'); onClose(); }}
+                  className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-[#2a2c35] text-left text-gray-200 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-[#23a55a]" />
+                    <span>Explore What I'm Learning</span>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
+                </button>
+              )}
 
               <button
                 onClick={() => { onOpenAdmin(); onClose(); }}

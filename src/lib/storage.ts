@@ -106,7 +106,8 @@ export function getServerStore(): GlobalStore {
         footerQuote: '',
         profilePhoto: '',
         enablePhotoBooth: false,
-        enableSystemsDeepDive: false
+        enableSystemsDeepDive: false,
+        enableLearningRoadmap: false
       },
       community: [],
       certifications: [],
@@ -584,7 +585,8 @@ export const DataStore = {
         footerQuote: '',
         profilePhoto: '',
         enablePhotoBooth: false,
-        enableSystemsDeepDive: false
+        enableSystemsDeepDive: false,
+        enableLearningRoadmap: false
       });
       return { ...this.getSettings(), ...(stored || {}) };
     }
@@ -633,7 +635,8 @@ export const DataStore = {
         footerQuote: '',
         profilePhoto: '',
         enablePhotoBooth: false,
-        enableSystemsDeepDive: false
+        enableSystemsDeepDive: false,
+        enableLearningRoadmap: false
       });
       setClientItem(STORAGE_KEYS.COMMUNITY, []);
       setClientItem(STORAGE_KEYS.CERTIFICATIONS, []);
@@ -671,7 +674,8 @@ export const DataStore = {
         footerQuote: '',
         profilePhoto: '',
         enablePhotoBooth: false,
-        enableSystemsDeepDive: false
+        enableSystemsDeepDive: false,
+        enableLearningRoadmap: false
       };
       getServerStore().community = [];
       getServerStore().certifications = [];

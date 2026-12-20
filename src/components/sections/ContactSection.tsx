@@ -96,6 +96,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ settings }) => {
                 </div>
                 <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-white transition-colors" />
               </a>
+
+              {(settings.customSocialLinks || []).filter((link) => link.label && link.url).map((link) => (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-3 rounded-lg bg-[#202228] hover:bg-[#282b33] border border-[#31343f] flex items-center justify-between text-xs font-mono text-gray-200 transition-colors group"
+                >
+                  <span className="truncate">{link.label}</span>
+                  <ArrowUpRight className="ml-2 h-3.5 w-3.5 shrink-0 text-gray-400 transition-colors group-hover:text-white" />
+                </a>
+              ))}
             </div>
           </div>
         </div>

@@ -18,6 +18,10 @@ export const DiscordBar: React.FC<DiscordBarProps> = ({
   onSelectSection,
 }) => {
   const tabsRef = useRef<HTMLElement | null>(null);
+  const visibleTabs = workspaceTabs.filter((tab) =>
+    (tab.id !== 'learning' || settings.enableLearningRoadmap) &&
+    (tab.id !== 'systems' || settings.enableSystemsDeepDive)
+  );
 
   useEffect(() => {
     const nav = tabsRef.current;
@@ -73,7 +77,7 @@ export const DiscordBar: React.FC<DiscordBarProps> = ({
       </div>
 
       <nav ref={tabsRef} aria-label="Workspace sections" className="flex min-w-0 w-full md:flex-1 items-center overflow-x-auto scrollbar-none">
-        {workspaceTabs.map((tab) => {
+        {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSection === tab.id;
           return (

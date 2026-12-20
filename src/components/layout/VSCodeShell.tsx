@@ -21,6 +21,7 @@ import {
   Award,
   Trophy,
   Activity,
+  Wrench,
   CheckCircle2,
   Bot,
   MessageCircle,
@@ -57,9 +58,10 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
   onOpenAIAssistant,
   children,
 }) => {
-  const tabs = settings.enableSystemsDeepDive
-    ? allTabs
-    : allTabs.filter((tab) => tab.id !== 'systems');
+  const tabs = allTabs.filter((tab) =>
+    (tab.id !== 'systems' || settings.enableSystemsDeepDive) &&
+    (tab.id !== 'learning' || settings.enableLearningRoadmap)
+  );
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isFrontendFolderOpen, setIsFrontendFolderOpen] = useState(true);
@@ -79,6 +81,8 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
   }, []);
 
   const handleSelectSection = (sectionId: string) => {
+    if (sectionId === 'learning' && !settings.enableLearningRoadmap) return;
+    if (sectionId === 'systems' && !settings.enableSystemsDeepDive) return;
     onSelectSection(sectionId);
     if (window.matchMedia('(max-width: 767px)').matches) setIsSidebarOpen(false);
   };
@@ -325,15 +329,17 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
                       <span>experience.tsx</span>
                     </button>
 
-                    <button
-                      onClick={() => handleSelectSection('learning')}
-                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors text-left ${
-                        activeSection === 'learning' ? 'bg-[#007acc]/20 text-[#38bdf8] font-semibold' : 'text-gray-300 hover:bg-[#202228]'
-                      }`}
-                    >
-                      <BookOpen className="w-4 h-4 text-[#23a55a]" />
-                      <span>learning-roadmap.json</span>
-                    </button>
+                    {settings.enableLearningRoadmap && (
+                      <button
+                        onClick={() => handleSelectSection('learning')}
+                        className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors text-left ${
+                          activeSection === 'learning' ? 'bg-[#007acc]/20 text-[#38bdf8] font-semibold' : 'text-gray-300 hover:bg-[#202228]'
+                        }`}
+                      >
+                        <BookOpen className="w-4 h-4 text-[#23a55a]" />
+                        <span>learning-roadmap.json</span>
+                      </button>
+                    )}
 
                     <button
                       onClick={() => handleSelectSection('coding')}
@@ -395,6 +401,15 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
 
                 {isNotesFolderOpen && (
                   <div className="pl-4 space-y-0.5">
+                    <button
+                      onClick={() => handleSelectSection('tech-stack')}
+                      className={`w-full flex items-center gap-2 px-2 py-1 rounded transition-colors text-left ${
+                        activeSection === 'tech-stack' ? 'bg-[#007acc]/20 text-[#38bdf8]' : 'text-gray-300 hover:bg-[#202228]'
+                      }`}
+                    >
+                      <Wrench className="w-3.5 h-3.5 text-[#38bdf8]" />
+                      <span>technical-stack.json</span>
+                    </button>
                     <button
                       onClick={() => handleSelectSection('notes')}
                       className={`w-full flex items-center gap-2 px-2 py-1 rounded transition-colors text-left ${

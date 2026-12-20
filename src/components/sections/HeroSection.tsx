@@ -1,88 +1,141 @@
 'use client';
 
 import React from 'react';
-import { 
-  ArrowRight, 
-  BookOpen, 
-  Code2, 
-  GraduationCap,
-  Layers,
-  ShieldCheck,
-  Terminal
-} from 'lucide-react';
-import { SiteSettings, Project } from '@/types';
-import { ProfilePhoto } from '@/components/ProfilePhoto';
+import { ArrowRight, BookOpen, Code2, GraduationCap, Mail, Sparkles } from 'lucide-react';
+import { SiteSettings } from '@/types';
 
 interface HeroSectionProps {
   settings: SiteSettings;
-  featuredProjects: Project[];
+  showLearningRoadmap: boolean;
   onNavigateSection: (sectionId: string) => void;
-  onSelectProject: (p: Project) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   settings,
-  featuredProjects,
+  showLearningRoadmap,
   onNavigateSection,
-  onSelectProject,
 }) => {
-  return (
-    <section className="relative w-full py-6 md:py-10 space-y-8 overflow-hidden">
-      {/* Soft animated accent */}
-      <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gradient-to-br from-[#007acc]/25 via-[#5865f2]/15 to-transparent blur-3xl animate-[pulse_7s_ease-in-out_infinite]" />
-      <div className="pointer-events-none absolute top-1/3 -left-20 w-56 h-56 rounded-full bg-gradient-to-tr from-[#23a55a]/15 to-transparent blur-3xl animate-[pulse_9s_ease-in-out_infinite]" />
-      {/* Top Status Pill */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1e222d] border border-[#313746] shadow-sm text-xs font-mono text-gray-200">
-          <span className="w-2 h-2 rounded-full bg-[#23a55a] animate-pulse" />
-          <span className="font-semibold text-white">{settings.currentStatus}</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-[#38bdf8] font-bold">CGPA {settings.cgpaOverall} · S1 {settings.cgpaFirstSem} · S2 {settings.cgpaSecondSem}</span>
-        </div>
-      </div>
+  const introduction = settings.bio?.trim()
+    || 'I am a software engineering student who enjoys turning ideas into reliable, practical software.';
+  const educationSummary = settings.aboutEducationSummary
+    || 'I am building a strong foundation in computer science through coursework, projects, and consistent hands-on practice.';
+  const engineeringApproach = settings.aboutApproach
+    || 'I enjoy understanding how systems work beneath the surface, not just making the visible result work.';
 
-{/* Main Hero Header & Bio */}
-      <div className="flex flex-nowrap items-center justify-between gap-8 w-full">
-        <div className="space-y-5 min-w-0 flex-1">
-          <div className="space-y-2">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white font-sans">
-              {settings.name}
-            </h1>
-            <h2 className="text-lg sm:text-xl font-mono text-[#38bdf8] font-medium flex items-center gap-2">
-              <span>{settings.subtitle}</span>
-            </h2>
+  return (
+    <section className="relative isolate space-y-8 overflow-hidden py-8 sm:py-10">
+      <div className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#007acc]/10 blur-3xl" />
+
+      <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,.8fr)] lg:gap-10">
+        <div className="space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#313746] bg-[#1e222d] px-3 py-1.5 text-xs font-mono text-gray-300">
+            <span className="h-2 w-2 rounded-full bg-[#23a55a]" />
+            <span>{settings.currentStatus || 'Building and learning'}</span>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="space-y-2">
+            <p className="text-xs font-mono uppercase tracking-[0.18em] text-[#38bdf8]">
+              {settings.role || 'Software Engineering Student'}
+            </p>
+            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {settings.name}
+              <span className="text-[#38bdf8]">.</span>
+            </h1>
+            {settings.subtitle && (
+              <p className="text-sm font-mono text-gray-400 sm:text-base">{settings.subtitle}</p>
+            )}
+          </div>
+
+          <div className="border-l-2 border-[#007acc] pl-4">
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#38bdf8]">About & foundations</p>
+            <h2 className="mt-1 text-lg font-bold text-white">{settings.aboutTitle || 'A Little About Me'}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-300">{introduction}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
+              type="button"
               onClick={() => onNavigateSection('projects')}
-              className="px-5 py-2.5 rounded-lg bg-[#007acc] hover:bg-[#006bb3] text-white font-medium text-xs sm:text-sm font-mono flex items-center gap-2 shadow-lg shadow-[#007acc]/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#007acc] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#006bb3]"
             >
-              <Code2 className="w-4 h-4" />
-              <span>Explore Projects</span>
-              <ArrowRight className="w-4 h-4" />
+              <Code2 className="h-4 w-4" />
+              <span>Explore projects</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
-
             <button
-              onClick={() => onNavigateSection('learning')}
-              className="px-5 py-2.5 rounded-lg bg-[#25272e] hover:bg-[#2e313b] text-gray-200 hover:text-white border border-[#383a42] font-medium text-xs sm:text-sm font-mono flex items-center gap-2 transition-all transform hover:-translate-y-0.5"
+              type="button"
+              onClick={() => onNavigateSection('contact')}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#383a42] bg-[#202228] px-4 py-2.5 text-xs font-medium text-gray-200 transition-colors hover:border-[#38bdf8]/50 hover:text-white"
             >
-              <BookOpen className="w-4 h-4 text-[#23a55a]" />
-              <span>What I'm Learning</span>
+              <Mail className="h-4 w-4 text-[#38bdf8]" />
+              <span>Get in touch</span>
             </button>
+            {showLearningRoadmap && (
+              <button
+                type="button"
+                onClick={() => onNavigateSection('learning')}
+                className="inline-flex items-center gap-2 px-2 py-2.5 text-xs text-gray-400 transition-colors hover:text-white"
+              >
+                <BookOpen className="h-4 w-4 text-[#23a55a]" />
+                <span>Learning roadmap</span>
+              </button>
+            )}
+          </div>
+        </div>
 
+        <div className="mx-auto w-full max-w-sm lg:ml-auto">
+          <div className="rounded-2xl border border-[#30333d] bg-red-500/10 p-4 shadow-xl">
+            <div className="mx-auto flex h-[280px] w-[280px] items-center justify-center overflow-hidden rounded-full border border-red-500/60 bg-red-500/10 p-3 sm:h-[320px] sm:w-[320px]">
+              {settings.profilePhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={settings.profilePhoto}
+                  alt={settings.name || 'Profile photo'}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : (
+                <span className="font-sans text-6xl font-bold text-[#38bdf8]">
+                  {(settings.name || 'AP').split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-        <ProfilePhoto
-          src={settings.profilePhoto || undefined}
-          alt={settings.name || 'User'}
-          size={256}
-          initials={(settings.name || '').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-          className="shrink-0"
-        />
-      </div>
 
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-[#30333d] bg-[#18191d] p-5">
+          <div className="flex items-center gap-2">
+            <GraduationCap className="h-4 w-4 text-[#38bdf8]" />
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wide text-gray-200">Currently studying</h3>
+          </div>
+          <h4 className="mt-3 text-sm font-bold text-white">{settings.degree || 'Computer Science Engineering'}</h4>
+          <p className="mt-1 text-xs font-mono text-[#38bdf8]">{settings.university}</p>
+          <p className="mt-1 text-xs text-gray-400">{settings.year}</p>
+          <p className="mt-3 text-xs leading-5 text-gray-300">{educationSummary}</p>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#282a32] pt-3">
+            {[
+              { label: 'Overall CGPA', value: settings.cgpaOverall || settings.cgpa },
+              { label: 'Semester 1', value: settings.cgpaFirstSem },
+              { label: 'Semester 2', value: settings.cgpaSecondSem },
+            ].map((item) => (
+              <div key={item.label}>
+                <p className="text-sm font-bold text-white">{item.value || '—'}</p>
+                <p className="mt-1 text-[9px] font-mono uppercase tracking-wide text-gray-500">{item.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#30333d] bg-[#18191d] p-5">
+          <div className="mb-3 flex items-center gap-2 text-[#f0b232]">
+            <Sparkles className="h-4 w-4" />
+            <h3 className="text-xs font-mono font-semibold uppercase tracking-wide text-gray-200">My engineering approach</h3>
+          </div>
+          <p className="text-sm leading-6 text-gray-300">{engineeringApproach}</p>
+        </div>
+      </div>
     </section>
   );
 };

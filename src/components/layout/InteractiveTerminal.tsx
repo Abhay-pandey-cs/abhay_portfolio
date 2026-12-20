@@ -22,6 +22,7 @@ interface InteractiveTerminalProps {
   learning: LearningTopic[];
   notes: Note[];
   skills: Skill[];
+  showLearningRoadmap: boolean;
   onOpenAdmin?: () => void;
   onNavigateSection?: (sectionId: string) => void;
   onToggleMatrix?: () => void;
@@ -40,6 +41,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
   learning,
   notes,
   skills,
+  showLearningRoadmap,
   onOpenAdmin,
   onNavigateSection,
   onToggleMatrix,
@@ -93,7 +95,9 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
             <p className="text-[#38bdf8] font-semibold">Available Shell Commands:</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-[11px]">
               <div><span className="text-[#23a55a] font-mono font-bold">projects</span> : List all engineering projects</div>
-              <div><span className="text-[#23a55a] font-mono font-bold">learning</span> : Inspect current learning roadmap</div>
+              {showLearningRoadmap && (
+                <div><span className="text-[#23a55a] font-mono font-bold">learning</span> : Inspect current learning roadmap</div>
+              )}
               <div><span className="text-[#23a55a] font-mono font-bold">notes</span> : List technical journal notes</div>
               <div><span className="text-[#23a55a] font-mono font-bold">skills</span> : Show verified tech stack</div>
               <div><span className="text-[#23a55a] font-mono font-bold">cat bio.txt</span> : View Abhay's student bio & CGPA</div>
@@ -141,6 +145,10 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         break;
 
       case 'learning':
+        if (!showLearningRoadmap) {
+          outputNode = <p className="text-gray-400">Learning roadmap is not currently public.</p>;
+          break;
+        }
         outputNode = (
           <div className="space-y-1.5 text-gray-300">
             <p className="text-[#38bdf8] font-semibold">🧠 Active Learning Roadmap ({learning.length} Topics):</p>

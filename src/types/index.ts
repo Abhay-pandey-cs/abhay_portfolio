@@ -134,6 +134,12 @@ export interface EducationItem {
   description: string;
 }
 
+export interface CustomSocialLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export interface CommunityProject {
   id: string;
   title: string;
@@ -167,6 +173,7 @@ export interface SiteSettings {
   linkedin: string;
   leetcode?: string;
   codechef?: string;
+  customSocialLinks?: CustomSocialLink[];
   whatsappNumber: string;
   resumeUrl: string;
   githubStatsUsername?: string;
@@ -176,6 +183,7 @@ export interface SiteSettings {
   profilePhoto: string;
   enablePhotoBooth: boolean;
   enableSystemsDeepDive: boolean;
+  enableLearningRoadmap: boolean;
   aboutTitle?: string;
   aboutEducationSummary?: string;
   aboutApproach?: string;

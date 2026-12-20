@@ -36,7 +36,8 @@ export const initialSiteSettings: SiteSettings = {
   footerQuote: '',
   profilePhoto: '',
   enablePhotoBooth: false,
-  enableSystemsDeepDive: false
+  enableSystemsDeepDive: false,
+  enableLearningRoadmap: false
 };
 
 export const initialProjects: Project[] = [];
