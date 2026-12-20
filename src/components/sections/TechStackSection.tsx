@@ -31,7 +31,7 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ skills }) =>
   ];
 
   const filteredSkills = skills.filter(s => {
-    if (activeFilter === 'All') return true;
+    if (activeFilter === 'All') return s.status !== 'Currently Learning';
     return s.status === activeFilter;
   });
 

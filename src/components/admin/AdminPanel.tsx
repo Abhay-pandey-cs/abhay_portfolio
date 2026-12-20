@@ -2120,11 +2120,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                  />
                </div>
                <div className="space-y-1">
-                 <label className="text-gray-400">Badge / Certificate Image</label>
-                 <ImageUpload
+                 <label className="text-gray-400">Certificate PDF / Document URL</label>
+                 <input
+                   type="url"
                    value={editingCert.badgeImage || ''}
-                   onChange={(url) => setEditingCert({ ...editingCert, badgeImage: url })}
-                   placeholder="https://... or upload badge image"
+                   onChange={(e) => setEditingCert({ ...editingCert, badgeImage: e.target.value })}
+                   placeholder="https://github.com/.../blob/.../certificate.pdf"
+                   className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white"
+                 />
+                 <p className="text-[10px] text-gray-500">Use a public PDF link. GitHub file links are supported.</p>
+               </div>
+               <div className="space-y-1">
+                 <label className="text-gray-400">Certificate Thumbnail</label>
+                 <ImageUpload
+                   value={editingCert.thumbnailImage || ''}
+                   onChange={(url) => setEditingCert({ ...editingCert, thumbnailImage: url })}
+                   placeholder="https://... or upload a thumbnail image"
                    aspectRatio={1.414}
                    outputWidth={720}
                  />

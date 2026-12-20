@@ -30,7 +30,8 @@ export async function POST(request: Request) {
       credentialUrl: body.credentialUrl || undefined,
       skills: Array.isArray(body.skills) ? body.skills : (body.skills ? String(body.skills).split(',').map((s: string) => s.trim()).filter(Boolean) : []),
       description: body.description || '',
-      badgeImage: body.badgeImage || undefined
+      badgeImage: body.badgeImage || undefined,
+      thumbnailImage: body.thumbnailImage || undefined
     };
 
     const db = await getDatabase();

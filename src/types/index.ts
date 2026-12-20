@@ -96,6 +96,7 @@ export interface Certification {
   skills: string[];
   description: string;
   badgeImage?: string;
+  thumbnailImage?: string;
 }
 
 export interface Achievement {

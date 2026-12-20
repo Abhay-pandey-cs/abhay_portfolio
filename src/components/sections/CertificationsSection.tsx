@@ -56,17 +56,33 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
             className="p-5 rounded-xl bg-[#18191d] border border-[#2e3038] hover:border-[#f0b232]/50 shadow-lg transition-all duration-200 flex flex-col justify-between space-y-4 group hover:-translate-y-1"
           >
             <div className="space-y-2.5">
-              {cert.badgeImage && (
+              {(cert.thumbnailImage || cert.badgeImage) && (
                 <div className="overflow-hidden rounded-lg border border-[#30333d] bg-[#111216]">
-                  {isPdfUrl(cert.badgeImage) ? (
+                  {cert.thumbnailImage ? (
+                    <a
+                      href={cert.badgeImage ? normalizeCertificateMediaUrl(cert.badgeImage) : undefined}
+                      target={cert.badgeImage ? '_blank' : undefined}
+                      rel={cert.badgeImage ? 'noreferrer' : undefined}
+                      className={cert.badgeImage ? 'block' : undefined}
+                      aria-label={cert.badgeImage ? `Open ${cert.title} certificate` : undefined}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={normalizeCertificateMediaUrl(cert.thumbnailImage)}
+                        alt={`${cert.title} certificate thumbnail`}
+                        className="h-44 w-full object-contain"
+                        loading="lazy"
+                      />
+                    </a>
+                  ) : isPdfUrl(cert.badgeImage || '') ? (
                     <object
-                      data={normalizeCertificateMediaUrl(cert.badgeImage)}
+                      data={normalizeCertificateMediaUrl(cert.badgeImage || '')}
                       type="application/pdf"
                       className="h-44 w-full"
                       aria-label={`${cert.title} certificate preview`}
                     >
                       <a
-                        href={normalizeCertificateMediaUrl(cert.badgeImage)}
+                        href={normalizeCertificateMediaUrl(cert.badgeImage || '')}
                         target="_blank"
                         rel="noreferrer"
                         className="flex h-44 items-center justify-center text-xs font-mono text-[#38bdf8] hover:underline"
@@ -77,7 +93,7 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={normalizeCertificateMediaUrl(cert.badgeImage)}
+                      src={normalizeCertificateMediaUrl(cert.badgeImage || '')}
                       alt={`${cert.title} certificate`}
                       className="h-44 w-full object-contain"
                       loading="lazy"
