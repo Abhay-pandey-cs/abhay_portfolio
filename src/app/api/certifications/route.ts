@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
 
-    await db.collection('certifications').insertOne(cert as any);
+    await db.collection('certifications').replaceOne({ id: cert.id } as any, cert as any, { upsert: true });
     return NextResponse.json(cert, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to save certification' }, { status: 500 });

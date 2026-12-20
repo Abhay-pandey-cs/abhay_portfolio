@@ -77,7 +77,8 @@ export default function Home() {
     splineSceneUrl: '',
     footerQuote: '',
     profilePhoto: '',
-    enablePhotoBooth: false
+    enablePhotoBooth: false,
+    enableSystemsDeepDive: false
   });
   const [certifications, setCertifications] = useState<Certification[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
@@ -132,7 +133,8 @@ export default function Home() {
         splineSceneUrl: '',
         footerQuote: '',
         profilePhoto: '',
-        enablePhotoBooth: false
+        enablePhotoBooth: false,
+        enableSystemsDeepDive: false
       });
       setCertifications(Array.isArray(certifications) ? certifications : []);
       setAchievements(Array.isArray(achievements) ? achievements : []);
@@ -335,7 +337,7 @@ export default function Home() {
             />
           </WorkspaceSectionFrame>}
 
-          {activeSection === 'systems' && <WorkspaceSectionFrame id="systems" label="systems" tone="green">
+          {activeSection === 'systems' && settings.enableSystemsDeepDive && <WorkspaceSectionFrame id="systems" label="systems" tone="green">
             <SystemsDeepDive />
           </WorkspaceSectionFrame>}
 

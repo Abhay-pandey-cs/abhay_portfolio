@@ -6,7 +6,6 @@ import {
   Files, 
   Search, 
   GitBranch, 
-  Bug, 
   Shield, 
   Settings as SettingsIcon, 
   ChevronLeft,
@@ -14,7 +13,6 @@ import {
   ChevronDown, 
   FileCode, 
   FileText, 
-  Cpu, 
   Terminal, 
   BookOpen, 
   Heart, 
@@ -32,7 +30,7 @@ import { Project, Note, SiteSettings } from '@/types';
 import { StatsPanel } from '@/components/StatsPanel';
 import { WorkspaceProgress } from '@/components/layout/WorkspaceProgress';
 import { workspaceSectionVariants } from '@/lib/motion';
-import { workspaceTabs as tabs } from '@/components/layout/workspaceTabs';
+import { workspaceTabs as allTabs } from '@/components/layout/workspaceTabs';
 
 interface VSCodeShellProps {
   settings: SiteSettings;
@@ -59,6 +57,9 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
   onOpenAIAssistant,
   children,
 }) => {
+  const tabs = settings.enableSystemsDeepDive
+    ? allTabs
+    : allTabs.filter((tab) => tab.id !== 'systems');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isFrontendFolderOpen, setIsFrontendFolderOpen] = useState(true);
@@ -310,14 +311,6 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
             </button>
 
             <button
-              onClick={() => handleSelectSection('systems')}
-              className="p-2 rounded-lg text-gray-400 hover:text-white transition-colors"
-              title="Systems & Debugger"
-            >
-              <Bug className="w-5 h-5" />
-            </button>
-
-            <button
               onClick={() => setIsStatsOpen(!isStatsOpen)}
               className={`p-2 rounded-lg transition-colors ${
                 isStatsOpen ? 'text-[#5865f2] border-l-2 border-[#5865f2] bg-[#22242c]' : 'text-[#5865f2] hover:text-[#5865f2] hover:bg-[#22242c]'
@@ -450,16 +443,6 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
                     >
                       <BookOpen className="w-4 h-4 text-[#23a55a]" />
                       <span>learning-roadmap.json</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleSelectSection('systems')}
-                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors text-left ${
-                        activeSection === 'systems' ? 'bg-[#007acc]/20 text-[#38bdf8] font-semibold' : 'text-gray-300 hover:bg-[#202228]'
-                      }`}
-                    >
-                      <Cpu className="w-4 h-4 text-[#f0b232]" />
-                      <span>systems-deepdive.c</span>
                     </button>
 
                     <button

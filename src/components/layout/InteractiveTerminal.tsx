@@ -94,7 +94,6 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-[11px]">
               <div><span className="text-[#23a55a] font-mono font-bold">projects</span> : List all engineering projects</div>
               <div><span className="text-[#23a55a] font-mono font-bold">learning</span> : Inspect current learning roadmap</div>
-              <div><span className="text-[#23a55a] font-mono font-bold">systems</span> : View low-level & OS explorations</div>
               <div><span className="text-[#23a55a] font-mono font-bold">notes</span> : List technical journal notes</div>
               <div><span className="text-[#23a55a] font-mono font-bold">skills</span> : Show verified tech stack</div>
               <div><span className="text-[#23a55a] font-mono font-bold">cat bio.txt</span> : View Abhay's student bio & CGPA</div>
@@ -159,19 +158,6 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
           </div>
         );
         if (onNavigateSection) onNavigateSection('learning');
-        break;
-
-      case 'systems':
-        outputNode = (
-          <div className="space-y-1.5 text-gray-300 text-xs">
-            <p className="text-[#38bdf8] font-semibold">⚙️ Beyond the Application Layer (Systems Focus):</p>
-            <p className="text-gray-300">
-              Exploring OS Kernels, Linux POSIX syscalls (<code className="text-[#f0b232]">fork</code>, <code className="text-[#f0b232]">exec</code>, <code className="text-[#f0b232]">pipe</code>, <code className="text-[#f0b232]">mmap</code>), 
-              CPU Context Switching & TLB caching, Memory Allocation in C/C++, and Dual-core ESP32 FreeRTOS tasks.
-            </p>
-          </div>
-        );
-        if (onNavigateSection) onNavigateSection('systems');
         break;
 
       case 'notes':

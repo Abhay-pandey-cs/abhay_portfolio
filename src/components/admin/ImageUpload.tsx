@@ -53,6 +53,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const [error, setError] = useState('');
   const safeAspectRatio = Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : 1;
   const canCrop = source.startsWith('blob:') || source.startsWith('data:');
+  const isPdfUrl = /\.pdf(?:[?#].*)?$/i.test(source);
 
   useEffect(() => {
     setSource(value);
@@ -278,7 +279,19 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
 
-        {source && (
+        {source && isPdfUrl ? (
+          <div className="rounded-xl border border-[#2e3038] bg-[#131419] p-3 text-xs text-gray-300">
+            <a
+              href={source}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 text-[#38bdf8] hover:underline"
+            >
+              <LinkIcon className="h-3.5 w-3.5" />
+              <span>PDF certificate link set</span>
+            </a>
+          </div>
+        ) : source && (
           <div className="grid gap-4 rounded-xl border border-[#2e3038] bg-[#131419] p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="min-w-0 space-y-2">
               <div

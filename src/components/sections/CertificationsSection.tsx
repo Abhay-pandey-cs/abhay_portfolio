@@ -4,6 +4,17 @@ import React from 'react';
 import { Award, ExternalLink, Calendar, CheckCircle2, PlusCircle, ShieldCheck } from 'lucide-react';
 import { Certification } from '@/types';
 
+const normalizeCertificateMediaUrl = (url: string) => {
+  const githubBlob = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+\/.+)$/i);
+  if (githubBlob) {
+    const [, owner, repo, path] = githubBlob;
+    return `https://raw.githubusercontent.com/${owner}/${repo}/${path}`;
+  }
+  return url;
+};
+
+const isPdfUrl = (url: string) => /\.pdf(?:[?#].*)?$/i.test(url);
+
 interface CertificationsSectionProps {
   certifications: Certification[];
   onOpenAddModal?: () => void;
@@ -45,6 +56,35 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
             className="p-5 rounded-xl bg-[#18191d] border border-[#2e3038] hover:border-[#f0b232]/50 shadow-lg transition-all duration-200 flex flex-col justify-between space-y-4 group hover:-translate-y-1"
           >
             <div className="space-y-2.5">
+              {cert.badgeImage && (
+                <div className="overflow-hidden rounded-lg border border-[#30333d] bg-[#111216]">
+                  {isPdfUrl(cert.badgeImage) ? (
+                    <object
+                      data={normalizeCertificateMediaUrl(cert.badgeImage)}
+                      type="application/pdf"
+                      className="h-44 w-full"
+                      aria-label={`${cert.title} certificate preview`}
+                    >
+                      <a
+                        href={normalizeCertificateMediaUrl(cert.badgeImage)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex h-44 items-center justify-center text-xs font-mono text-[#38bdf8] hover:underline"
+                      >
+                        Open PDF Certificate
+                      </a>
+                    </object>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={normalizeCertificateMediaUrl(cert.badgeImage)}
+                      alt={`${cert.title} certificate`}
+                      className="h-44 w-full object-contain"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+              )}
               <div className="flex items-start justify-between gap-2">
                 <div className="p-2 rounded-lg bg-[#f0b232]/10 text-[#f0b232] border border-[#f0b232]/20">
                   <Award className="w-5 h-5" />

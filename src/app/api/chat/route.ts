@@ -35,7 +35,8 @@ export async function POST(request: Request) {
       splineSceneUrl: '',
       footerQuote: '',
       profilePhoto: '',
-      enablePhotoBooth: false
+      enablePhotoBooth: false,
+      enableSystemsDeepDive: false
     };
     let projects: Project[] = projectContext?.projects || [];
     let notes: Note[] = projectContext?.notes || [];

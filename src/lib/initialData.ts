@@ -35,7 +35,8 @@ export const initialSiteSettings: SiteSettings = {
   splineSceneUrl: '',
   footerQuote: '',
   profilePhoto: '',
-  enablePhotoBooth: false
+  enablePhotoBooth: false,
+  enableSystemsDeepDive: false
 };
 
 export const initialProjects: Project[] = [];

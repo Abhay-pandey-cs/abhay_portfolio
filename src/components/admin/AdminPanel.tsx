@@ -214,6 +214,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     footerQuote: '',
     profilePhoto: '',
     enablePhotoBooth: false,
+    enableSystemsDeepDive: false,
     documentation: { ...defaultDocumentationContent },
   });
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -1647,6 +1648,52 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 />
               </div>
 
+              <div className="space-y-1 sm:col-span-2 border-t border-[#2b2e37] pt-4">
+                <h4 className="text-sm font-semibold text-white">About section</h4>
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-gray-400">About title:</label>
+                <input
+                  type="text"
+                  value={settings.aboutTitle || ''}
+                  onChange={(e) => setSettings({ ...settings, aboutTitle: e.target.value })}
+                  placeholder="A Little About Me"
+                  className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-gray-400">About introduction:</label>
+                <textarea
+                  rows={4}
+                  value={settings.aboutIntro || ''}
+                  onChange={(e) => setSettings({ ...settings, aboutIntro: e.target.value })}
+                  placeholder="Write a natural, human introduction..."
+                  className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white font-sans text-xs"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-gray-400">Education summary:</label>
+                <textarea
+                  rows={3}
+                  value={settings.aboutEducationSummary || ''}
+                  onChange={(e) => setSettings({ ...settings, aboutEducationSummary: e.target.value })}
+                  className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white font-sans text-xs"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label className="text-gray-400">Engineering approach:</label>
+                <textarea
+                  rows={3}
+                  value={settings.aboutApproach || ''}
+                  onChange={(e) => setSettings({ ...settings, aboutApproach: e.target.value })}
+                  className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white font-sans text-xs"
+                />
+              </div>
+
               <div className="sm:col-span-2 border-t border-[#2b2e37] pt-4">
                 <h4 className="text-sm font-semibold text-white">Documentation landing content</h4>
                 <p className="mt-1 text-[11px] text-gray-500">
@@ -1812,6 +1859,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="w-4 h-4 rounded bg-[#141518] border border-[#2e3038] text-[#007acc]"
                   />
                   <span>Enable Photo Booth</span>
+                </label>
+              </div>
+
+              <div className="space-y-1 flex items-end">
+                <label className="flex items-center gap-2 text-gray-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.enableSystemsDeepDive ?? false}
+                    onChange={(e) => setSettings({ ...settings, enableSystemsDeepDive: e.target.checked })}
+                    className="w-4 h-4 rounded bg-[#141518] border border-[#2e3038] text-[#007acc]"
+                  />
+                  <span>Show Systems Deep Dive</span>
                 </label>
               </div>
             </div>
@@ -2066,7 +2125,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                    value={editingCert.badgeImage || ''}
                    onChange={(url) => setEditingCert({ ...editingCert, badgeImage: url })}
                    placeholder="https://... or upload badge image"
-                   aspectRatio={1}
+                   aspectRatio={1.414}
                    outputWidth={720}
                  />
                </div>

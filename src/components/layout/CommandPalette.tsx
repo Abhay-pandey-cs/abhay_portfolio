@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Search, Code2, BookOpen, Cpu, Terminal, Shield, ExternalLink, ArrowRight, X } from 'lucide-react';
+import { Search, Code2, BookOpen, Terminal, Shield, ExternalLink, ArrowRight, X } from 'lucide-react';
 import { Project, LearningTopic, Note } from '@/types';
 
 interface CommandPaletteProps {
@@ -61,7 +61,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { id: 'certifications', label: 'Certifications' },
     { id: 'achievements', label: 'Achievements' },
     { id: 'learning', label: 'Learning Roadmap' },
-    { id: 'systems', label: 'Core CS & Systems' },
     { id: 'notes', label: 'Technical Notes' },
     { id: 'coding', label: 'Coding Profiles & Tech Stack' },
     { id: 'community', label: 'Community Impact' },
@@ -117,17 +116,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[#23a55a]" />
                   <span>Explore What I'm Learning</span>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
-              </button>
-
-              <button
-                onClick={() => { onSelectSection('systems'); onClose(); }}
-                className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-[#2a2c35] text-left text-gray-200 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-[#f0b232]" />
-                  <span>Systems: Beyond Application Layer</span>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
               </button>

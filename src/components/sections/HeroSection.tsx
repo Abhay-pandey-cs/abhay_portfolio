@@ -7,7 +7,6 @@ import {
   Code2, 
   GraduationCap,
   Layers,
-  Cpu,
   ShieldCheck,
   Terminal
 } from 'lucide-react';
@@ -77,13 +76,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span>What I'm Learning</span>
             </button>
 
-            <button
-              onClick={() => onNavigateSection('systems')}
-            className="px-4 py-2.5 rounded-lg bg-[#1e1f24] hover:bg-[#262830] text-gray-300 hover:text-white border border-[#2e3038] font-medium text-xs sm:text-sm font-mono flex items-center gap-2 transition-all"
-          >
-            <Cpu className="w-4 h-4 text-[#f0b232]" />
-            <span>Core CS & Systems</span>
-          </button>
         </div>
       </div>
         <ProfilePhoto

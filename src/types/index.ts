@@ -174,6 +174,11 @@ export interface SiteSettings {
   footerQuote: string;
   profilePhoto: string;
   enablePhotoBooth: boolean;
+  enableSystemsDeepDive: boolean;
+  aboutTitle?: string;
+  aboutIntro?: string;
+  aboutEducationSummary?: string;
+  aboutApproach?: string;
   documentation?: DocumentationContent;
 }
 
