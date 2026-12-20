@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Award, ExternalLink, Calendar, CheckCircle2, PlusCircle, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Award, ExternalLink, Calendar, CheckCircle2, PlusCircle, ShieldCheck, X } from 'lucide-react';
 import { Certification } from '@/types';
 
 const normalizeCertificateMediaUrl = (url: string) => {
@@ -24,6 +24,17 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
   certifications,
   onOpenAddModal,
 }) => {
+  const [selectedCertificate, setSelectedCertificate] = useState<Certification | null>(null);
+
+  useEffect(() => {
+    if (!selectedCertificate) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedCertificate(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedCertificate]);
+
   return (
     <section className="py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -65,12 +76,11 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
                 {(imageUrl || pdfUrl) && (
                   <div className="overflow-hidden rounded-lg border border-[#30333d] bg-[#111216]">
                     {imageUrl ? (
-                      <a
-                        href={pdfUrl ? normalizeCertificateMediaUrl(pdfUrl) : undefined}
-                        target={pdfUrl ? '_blank' : undefined}
-                        rel={pdfUrl ? 'noreferrer' : undefined}
-                        className={pdfUrl ? 'block' : undefined}
-                        aria-label={pdfUrl ? `Open ${cert.title} certificate` : undefined}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCertificate(cert)}
+                        className="block w-full"
+                        aria-label={`View full ${cert.title} certificate`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -79,7 +89,7 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
                           className="h-44 w-full object-contain"
                           loading="lazy"
                         />
-                      </a>
+                      </button>
                     ) : pdfUrl ? (
                       <iframe
                         src={`${normalizeCertificateMediaUrl(pdfUrl)}#toolbar=0&navpanes=0`}
@@ -124,6 +134,16 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
                   ))}
                 </div>
 
+                {(imageUrl || pdfUrl) && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCertificate(cert)}
+                    className="text-xs font-mono text-gray-400 hover:text-white"
+                  >
+                    View full certificate
+                  </button>
+                )}
+
                 {pdfUrl && (
                   <a
                     href={normalizeCertificateMediaUrl(pdfUrl)}
@@ -152,6 +172,58 @@ export const CertificationsSection: React.FC<CertificationsSectionProps> = ({
           );
         })}
       </div>
+
+      {selectedCertificate && (() => {
+        const mediaUrls = [
+          selectedCertificate.thumbnailImage,
+          selectedCertificate.badgeImage,
+          selectedCertificate.credentialUrl,
+        ].filter((url): url is string => Boolean(url));
+        const pdfUrl = mediaUrls.find(isPdfUrl);
+        const imageUrl = mediaUrls.find((url) => !isPdfUrl(url));
+
+        return (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedCertificate.title} full certificate`}
+            onClick={() => setSelectedCertificate(null)}
+          >
+            <div
+              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#383a42] bg-[#18191d] p-3"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="truncate text-sm font-semibold text-white">{selectedCertificate.title}</h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCertificate(null)}
+                  aria-label="Close certificate preview"
+                  className="rounded p-1 text-gray-300 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {pdfUrl ? (
+                <iframe
+                  src={`${normalizeCertificateMediaUrl(pdfUrl)}#toolbar=1&navpanes=0`}
+                  className="h-[80vh] w-full rounded bg-white"
+                  title={`${selectedCertificate.title} PDF`}
+                />
+              ) : imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={normalizeCertificateMediaUrl(imageUrl)}
+                  alt={`${selectedCertificate.title} certificate`}
+                  className="max-h-[80vh] w-full object-contain"
+                />
+              ) : null}
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 };

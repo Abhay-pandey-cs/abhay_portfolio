@@ -35,7 +35,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
 
-    await db.collection('skills').insertOne(skill as any);
+    const collection = db.collection('skills');
+    const existing = await collection.findOne({ id: skill.id });
+    if (existing) {
+      await collection.replaceOne({ _id: existing._id }, skill as any);
+      await collection.deleteMany({ id: skill.id, _id: { $ne: existing._id } });
+    } else {
+      await collection.insertOne(skill as any);
+    }
     return NextResponse.json(skill, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to save skill' }, { status: 500 });
@@ -53,7 +60,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
 
-    await db.collection('skills').deleteOne({ id });
+    await db.collection('skills').deleteMany({ id });
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete skill' }, { status: 500 });
