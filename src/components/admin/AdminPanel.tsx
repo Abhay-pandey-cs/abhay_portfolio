@@ -2452,7 +2452,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                  />
                </div>
                <div className="space-y-1">
-                 <label className="text-gray-400">Photo</label>
+                 <label className="text-gray-400">Photo (full image)</label>
                  <ImageUpload
                    value={editingCommunity.photo || ''}
                    onChange={(url) => setEditingCommunity({ ...editingCommunity, photo: url })}

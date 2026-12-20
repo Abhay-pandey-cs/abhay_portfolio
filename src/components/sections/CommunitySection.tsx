@@ -24,13 +24,6 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({ communityPro
           <div key={community.id} className="p-6 sm:p-8 rounded-xl bg-[#18191d] border border-[#2e3038] shadow-xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-start gap-4">
-                {community.photo && (
-                  <img
-                    src={community.photo}
-                    alt={community.title}
-                    className="w-20 h-20 rounded-xl object-cover border border-[#2e3038] shrink-0"
-                  />
-                )}
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg sm:text-xl font-bold text-white font-sans">
@@ -50,6 +43,18 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({ communityPro
                 <span className="text-gray-400">Volunteered</span>
               </div>
             </div>
+
+            {community.photo && (
+              <div className="overflow-hidden rounded-xl border border-[#2e3038] bg-[#111216]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={community.photo}
+                  alt={community.title}
+                  className="max-h-[480px] w-full object-contain"
+                  loading="lazy"
+                />
+              </div>
+            )}
 
             <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-sans">
               {community.description}

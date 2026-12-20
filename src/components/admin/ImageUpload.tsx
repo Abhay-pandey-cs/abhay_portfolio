@@ -410,7 +410,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                       onClick={handleUseOriginal}
                       className="flex-1 rounded-lg border border-[#343843] px-3 py-2 text-xs text-gray-300 transition-colors hover:bg-[#252932]"
                     >
-                      Use Original
+                      Original (No Crop)
                     </button>
                   )}
                   <button
