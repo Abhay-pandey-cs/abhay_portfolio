@@ -53,10 +53,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </h2>
           </div>
 
-          <p className="text-gray-300 text-base sm:text-lg leading-relaxed font-sans">
-            {settings.bio}
-          </p>
-
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button

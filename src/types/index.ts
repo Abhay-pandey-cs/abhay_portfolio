@@ -177,7 +177,6 @@ export interface SiteSettings {
   enablePhotoBooth: boolean;
   enableSystemsDeepDive: boolean;
   aboutTitle?: string;
-  aboutIntro?: string;
   aboutEducationSummary?: string;
   aboutApproach?: string;
   documentation?: DocumentationContent;

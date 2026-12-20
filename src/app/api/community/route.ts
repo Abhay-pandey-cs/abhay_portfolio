@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       title: body.title,
       organization: body.organization,
       role: body.role || '',
-      hours: body.hours || 0,
+      hours: Number.isFinite(Number(body.hours)) ? Number(body.hours) : 0,
       description: body.description || '',
       highlights: Array.isArray(body.highlights) ? body.highlights : (body.highlights ? String(body.highlights).split('\n').filter(Boolean) : []),
       startDate: body.startDate || '',

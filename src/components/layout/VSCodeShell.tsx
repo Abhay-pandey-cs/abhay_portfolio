@@ -68,18 +68,7 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
   const [isNotesFolderOpen, setIsNotesFolderOpen] = useState(true);
   const [editorHeight, setEditorHeight] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const wheelBoundaryDelta = useRef(0);
-  const wheelBoundaryLastAt = useRef(0);
-  const sectionChangeLockUntil = useRef(0);
   const previousSectionIndex = useRef(Math.max(0, tabs.findIndex((tab) => tab.id === activeSection)));
-  const touchGesture = useRef<{
-    x: number;
-    y: number;
-    startedAt: number;
-    horizontal: boolean;
-    verticalBoundary: 'start' | 'end' | null;
-  } | null>(null);
-  const lastHorizontalWheelAt = useRef(0);
 
   useEffect(() => {
     const mobileViewport = window.matchMedia('(max-width: 767px)');
@@ -98,9 +87,6 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
     const currentIndex = tabs.findIndex((tab) => tab.id === activeSection);
     const nextIndex = Math.min(tabs.length - 1, Math.max(0, currentIndex + direction));
     if (nextIndex !== currentIndex) {
-      sectionChangeLockUntil.current = performance.now() + 620;
-      wheelBoundaryDelta.current = 0;
-      wheelBoundaryLastAt.current = 0;
       handleSelectSection(tabs[nextIndex].id);
     }
   };
@@ -116,91 +102,9 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
     return () => resizeObserver.disconnect();
   }, []);
 
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1 || (event.target as HTMLElement).closest('button, a, input, textarea, select, [role="slider"], [data-no-section-swipe]')) {
-        touchGesture.current = null;
-        return;
-      }
-
-      const touch = event.touches[0];
-      const atStart = container.scrollTop <= 2;
-      const atEnd = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
-      touchGesture.current = {
-        x: touch.clientX,
-        y: touch.clientY,
-        startedAt: performance.now(),
-        horizontal: false,
-        verticalBoundary: atStart ? 'start' : atEnd ? 'end' : null,
-      };
-    };
-
-    const handleTouchMove = (event: TouchEvent) => {
-      const gesture = touchGesture.current;
-      if (!gesture || event.touches.length !== 1) {
-        touchGesture.current = null;
-        return;
-      }
-
-      const touch = event.touches[0];
-      const deltaX = touch.clientX - gesture.x;
-      const deltaY = touch.clientY - gesture.y;
-      if (!gesture.horizontal && Math.abs(deltaX) > 14 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-        gesture.horizontal = true;
-      }
-      if (gesture.horizontal && event.cancelable) event.preventDefault();
-    };
-
-    const handleTouchEnd = (event: TouchEvent) => {
-      const gesture = touchGesture.current;
-      touchGesture.current = null;
-      const touch = event.changedTouches[0];
-      if (!gesture || !touch) return;
-
-      const deltaX = touch.clientX - gesture.x;
-      const deltaY = touch.clientY - gesture.y;
-      if (!gesture.horizontal) {
-        if (gesture.verticalBoundary === 'end' && deltaY < -110) moveSection(1);
-        else if (gesture.verticalBoundary === 'start' && deltaY > 110) moveSection(-1);
-        return;
-      }
-
-      const elapsed = Math.max(1, performance.now() - gesture.startedAt);
-      const distance = Math.abs(deltaX);
-      const horizontalDominates = distance > Math.abs(deltaY) * 1.5;
-      const isIntentionalSwipe = distance >= 72 || (distance >= 48 && distance / elapsed > 0.55);
-      if (!horizontalDominates || !isIntentionalSwipe) return;
-
-      moveSection(deltaX < 0 ? 1 : -1);
-    };
-
-    const handleTouchCancel = () => {
-      touchGesture.current = null;
-    };
-
-    container.addEventListener('touchstart', handleTouchStart, { passive: true });
-    container.addEventListener('touchmove', handleTouchMove, { passive: false });
-    container.addEventListener('touchend', handleTouchEnd, { passive: true });
-    container.addEventListener('touchcancel', handleTouchCancel, { passive: true });
-
-    return () => {
-      container.removeEventListener('touchstart', handleTouchStart);
-      container.removeEventListener('touchmove', handleTouchMove);
-      container.removeEventListener('touchend', handleTouchEnd);
-      container.removeEventListener('touchcancel', handleTouchCancel);
-    };
-  }, [activeSection]);
-
   const handleWorkspaceWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (Math.abs(event.deltaX) >= 24 && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
       event.preventDefault();
-      const now = performance.now();
-      if (now - lastHorizontalWheelAt.current < 420) return;
-      lastHorizontalWheelAt.current = now;
-      moveSection(event.deltaX > 0 ? 1 : -1);
       return;
     }
 
@@ -228,8 +132,6 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
         if (!nestedAtBoundary) {
           event.preventDefault();
           nestedScroller.scrollTop += scaledDelta;
-          wheelBoundaryDelta.current = 0;
-          wheelBoundaryLastAt.current = 0;
           return;
         }
       }
@@ -242,22 +144,10 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
     if (!atBoundary) {
       event.preventDefault();
       container.scrollTop += scaledDelta;
-      wheelBoundaryDelta.current = 0;
-      wheelBoundaryLastAt.current = 0;
       return;
     }
 
     event.preventDefault();
-    if (performance.now() < sectionChangeLockUntil.current) return;
-    const direction = scrollingDown ? 1 : -1;
-    const now = performance.now();
-    if (now - wheelBoundaryLastAt.current > 650) wheelBoundaryDelta.current = 0;
-    wheelBoundaryDelta.current =
-      Math.sign(wheelBoundaryDelta.current) === direction
-        ? wheelBoundaryDelta.current + scaledDelta
-        : scaledDelta;
-    wheelBoundaryLastAt.current = now;
-    if (Math.abs(wheelBoundaryDelta.current) >= 320) moveSection(direction);
   };
 
   const handleWorkspaceKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -599,7 +489,7 @@ export const VSCodeShell: React.FC<VSCodeShellProps> = ({
                       {activeSectionIndex < tabs.length - 1 ? (
                         <>
                           <p className="mt-2 text-sm text-gray-300">
-                            When you&apos;re ready, scroll a few times or choose Continue.
+                            When you&apos;re ready, choose Continue to open the next section.
                           </p>
                           <button
                             type="button"

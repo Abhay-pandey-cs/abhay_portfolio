@@ -12,7 +12,8 @@ interface AboutSectionProps {
 export const AboutSection: React.FC<AboutSectionProps> = ({ settings, onNavigateSection }) => {
   const educationSummary = settings.aboutEducationSummary || 'I am building a strong foundation in computer science through coursework, projects, and consistent hands-on practice.';
   const approach = settings.aboutApproach || 'I enjoy understanding how systems work beneath the surface, not just making the visible result work.';
-  const introduction = settings.aboutIntro || settings.bio || 'I am a software engineering student who enjoys turning ideas into reliable, practical software.';
+  const introduction = settings.bio?.trim()
+    || 'I am a software engineering student who enjoys turning ideas into reliable, practical software.';
 
   return (
     <section className="py-8 sm:py-10 space-y-6">

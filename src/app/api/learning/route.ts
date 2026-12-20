@@ -44,7 +44,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
 
-    await db.collection('learning').insertOne(topic as any);
+    const collection = db.collection('learning');
+    const existing = await collection.findOne({ id: topic.id });
+    if (existing) {
+      await collection.replaceOne({ _id: existing._id }, topic as any);
+      await collection.deleteMany({ id: topic.id, _id: { $ne: existing._id } });
+    } else {
+      await collection.insertOne(topic as any);
+    }
     return NextResponse.json(topic, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to save learning topic' }, { status: 500 });
@@ -63,7 +70,10 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
     }
 
-    await db.collection('learning').deleteOne({ id });
+    const result = await db.collection('learning').deleteMany({ id });
+    if (result.deletedCount === 0) {
+      return NextResponse.json({ error: 'Learning topic not found' }, { status: 404 });
+    }
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete topic' }, { status: 500 });

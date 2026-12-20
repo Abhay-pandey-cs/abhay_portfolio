@@ -43,6 +43,7 @@ import {
   Project, 
   LearningTopic, 
   LearningStatus,
+  SkillProficiency,
   Note, 
   Skill, 
   SiteSettings, 
@@ -302,6 +303,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         method: 'DELETE',
       });
       if (!res.ok) throw new Error(`Delete failed (${res.status})`);
+      if (deleteTarget.type === 'learning') {
+        setLearning((current) => current.filter((topic) => topic.id !== deleteTarget.id));
+      }
       await onDataChange?.();
       showToast(`Deleted ${deleteTarget.type} "${deleteTarget.title}"`);
     } catch (error) {
@@ -402,8 +406,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         body: JSON.stringify({ ...topic, status }),
       });
       if (!res.ok) throw new Error('Failed to update learning topic');
-      onDataChange?.();
-      if (onDataChange) onDataChange();
+      await onDataChange?.();
     } catch (e) {
       showToast('Failed to update learning topic');
     }
@@ -1267,7 +1270,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                </div>
                <button
                  onClick={() => setEditingCommunity({
-                   id: `comm-${Date.now()}`,
+                   id: `comm-${crypto.randomUUID()}`,
                    title: '',
                    organization: '',
                    role: '',
@@ -1294,7 +1297,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                      )}
                      <div className="space-y-0.5">
                        <div className="font-bold text-white">{item.title || 'Untitled Project'}</div>
-                       <div className="text-[11px] text-gray-400">{item.organization} — {item.role} — {item.hours} hrs</div>
+                       <div className="text-[11px] text-gray-400">
+                         {item.organization}{item.role ? ` — ${item.role}` : ''}{item.hours > 0 ? ` — ${item.hours} hrs` : ''}
+                       </div>
                      </div>
                    </div>
                    <div className="flex items-center gap-1">
@@ -1639,7 +1644,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-gray-400">Hero Bio:</label>
+                <label className="text-gray-400">About Me:</label>
                 <textarea
                   rows={3}
                   value={settings.bio}
@@ -1660,17 +1665,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onChange={(e) => setSettings({ ...settings, aboutTitle: e.target.value })}
                   placeholder="A Little About Me"
                   className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white"
-                />
-              </div>
-
-              <div className="space-y-1 sm:col-span-2">
-                <label className="text-gray-400">About introduction:</label>
-                <textarea
-                  rows={4}
-                  value={settings.aboutIntro || ''}
-                  onChange={(e) => setSettings({ ...settings, aboutIntro: e.target.value })}
-                  placeholder="Write a natural, human introduction..."
-                  className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white font-sans text-xs"
                 />
               </div>
 
@@ -2448,9 +2442,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                  </div>
                </div>
                <div className="space-y-1">
-                 <label className="text-gray-400">Hours Volunteered</label>
+                 <label className="text-gray-400">Hours Volunteered (optional)</label>
                  <input
                    type="number"
+                   min="0"
                    value={editingCommunity.hours}
                    onChange={(e) => setEditingCommunity({ ...editingCommunity, hours: Number(e.target.value) })}
                    className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white"
@@ -2495,6 +2490,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       body: JSON.stringify(editingCommunity),
                     });
                     if (!res.ok) throw new Error(`Save failed (${res.status})`);
+                    const savedProject = await res.json() as CommunityProject;
+                    setCommunity((current) => {
+                      const exists = current.some((item) => item.id === savedProject.id);
+                      return exists
+                        ? current.map((item) => item.id === savedProject.id ? savedProject : item)
+                        : [...current, savedProject];
+                    });
                     await onDataChange?.();
                     setEditingCommunity(null);
                     showToast('Community project saved.');
@@ -2565,17 +2567,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button onClick={() => setEditingLearning(null)} className="px-3 py-1.5 rounded bg-[#25272e] text-gray-300">Cancel</button>
-               <button onClick={async () => {
-                 await fetch('/api/learning', {
-                   method: 'POST',
-                   headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify(editingLearning),
-                 });
-                 onDataChange?.();
-                 setEditingLearning(null);
-                 showToast('Topic saved.');
-                 if (onDataChange) onDataChange();
-               }} disabled={!editingLearning.title} className="px-3 py-1.5 rounded bg-[#23a55a] text-white font-bold">Save Topic</button>
+              <button
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/learning', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(editingLearning),
+                    });
+                    if (!res.ok) throw new Error(`Save failed (${res.status})`);
+                    await onDataChange?.();
+                    setEditingLearning(null);
+                    showToast('Topic saved.');
+                  } catch (error) {
+                    console.error('Failed to save learning topic:', error);
+                    showToast(error instanceof Error ? error.message : 'Failed to save topic');
+                  }
+                }}
+                disabled={!editingLearning.title}
+                className="px-3 py-1.5 rounded bg-[#23a55a] text-white font-bold"
+              >
+                Save Topic
+              </button>
             </div>
           </div>
         </div>
@@ -2660,6 +2673,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <option value="Systems">Systems</option>
                   <option value="Frontend">Frontend</option>
                   <option value="Tools">Tools</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-gray-400">Status</label>
+                <select
+                  value={editingSkill.status}
+                  onChange={(e) => setEditingSkill({ ...editingSkill, status: e.target.value as SkillProficiency })}
+                  className="w-full p-2 rounded bg-[#141518] border border-[#2e3038] text-white"
+                >
+                  <option value="Used in Projects">Used in Projects</option>
+                  <option value="Currently Learning">Currently Learning</option>
+                  <option value="Exploring">Exploring</option>
                 </select>
               </div>
             </div>

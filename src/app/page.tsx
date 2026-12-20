@@ -139,7 +139,7 @@ export default function Home() {
       setCertifications(Array.isArray(certifications) ? certifications : []);
       setAchievements(Array.isArray(achievements) ? achievements : []);
       setExperience(Array.isArray(experience) ? experience : []);
-      setCommunity(Array.isArray(community) ? community : []);
+      if (Array.isArray(community)) setCommunity(community);
       setEducation(Array.isArray(education) ? education : []);
     } catch (e) {
       console.error('Failed to load data from API', e);
