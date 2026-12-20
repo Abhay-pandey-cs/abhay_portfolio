@@ -44,6 +44,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const imageRef = useRef<HTMLImageElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const pointerDragRef = useRef<PointerDrag | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [source, setSource] = useState(value);
   const [imageDimensions, setImageDimensions] = useState<ImageDimensions | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -57,6 +58,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   useEffect(() => {
     setSource(value);
+    setOriginalFile(null);
     setImageDimensions(null);
     setZoom(1);
     setPosition({ x: 0, y: 0 });
@@ -111,6 +113,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     releaseObjectUrl();
     const objectUrl = URL.createObjectURL(file);
     objectUrlRef.current = objectUrl;
+    setOriginalFile(file);
     setSource(objectUrl);
     setImageDimensions(null);
     setZoom(1);
@@ -157,7 +160,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   const previewBounds = previewRef.current?.getBoundingClientRect();
   const previewScale = imageDimensions && previewBounds
-    ? Math.max(previewBounds.width / imageDimensions.width, previewBounds.height / imageDimensions.height) * zoom
+    ? (isCropping
+      ? Math.max(previewBounds.width / imageDimensions.width, previewBounds.height / imageDimensions.height)
+      : Math.min(previewBounds.width / imageDimensions.width, previewBounds.height / imageDimensions.height)) * zoom
     : zoom;
 
   const handleCrop = () => {
@@ -207,6 +212,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       const croppedImage = canvas.toDataURL('image/webp', 0.9);
       onChange(croppedImage);
       releaseObjectUrl();
+      setOriginalFile(null);
       setSource(croppedImage);
       setIsCropping(false);
       setError('');
@@ -216,8 +222,31 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     }
   };
 
+  const handleUseOriginal = () => {
+    if (!originalFile) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setError('Could not read the original image. Please try uploading it again.');
+        return;
+      }
+
+      onChange(reader.result);
+      releaseObjectUrl();
+      setOriginalFile(null);
+      setSource(reader.result);
+      setImageDimensions(null);
+      setIsCropping(false);
+      setError('');
+    };
+    reader.onerror = () => setError('Could not read the original image. Please try uploading it again.');
+    reader.readAsDataURL(originalFile);
+  };
+
   const handleCancelCrop = () => {
     releaseObjectUrl();
+    setOriginalFile(null);
     setSource(value);
     setZoom(1);
     setPosition({ x: 0, y: 0 });
@@ -227,6 +256,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   const handleRemove = () => {
     releaseObjectUrl();
+    setOriginalFile(null);
     setSource('');
     setZoom(1);
     setPosition({ x: 0, y: 0 });
@@ -247,6 +277,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
               value={value}
               onChange={(event) => {
                 releaseObjectUrl();
+                setOriginalFile(null);
                 setError('');
                 onChange(event.target.value);
               }}
@@ -373,6 +404,15 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                   >
                     Cancel
                   </button>
+                  {originalFile && (
+                    <button
+                      type="button"
+                      onClick={handleUseOriginal}
+                      className="flex-1 rounded-lg border border-[#343843] px-3 py-2 text-xs text-gray-300 transition-colors hover:bg-[#252932]"
+                    >
+                      Use Original
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleCrop}
